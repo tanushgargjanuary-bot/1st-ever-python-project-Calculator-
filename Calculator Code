@@ -1,53 +1,51 @@
-# The following 5 lines are user Greeting, and usage instructions, these are only printed once, at the start of the program 
-print("Hello! There")
-print("Welcome to Calculator")
-print("We currently provide calculation in 4 operations")
-print("Type one of the following \n'+' for Addition\n'-' for Subtraction\n'*' for Multiplication\n'/' for Division")
-print("We currently provide calculation in 4 operations")
+OPERATIONS = {
+    "+": ("The Total is", lambda a, b: a + b),
+    "-": ("The Difference is", lambda a, b: a - b),
+    "*": ("The Product is", lambda a, b: a * b),
+}
 
-# Making the calculator function for easy calling for user input loop.
-def calculator():  # calculator function
-    opr = input("Which operation do you want to handle: ")
 
-    if opr == '+':
-        num1 = float(input("Enter first Number  :"))
-        num2 = float(input("Enter second Number :"))
-        total = num1 + num2
+def calculate(operator, first, second):
+    if operator == "/":
+        if second == 0:
+            raise ZeroDivisionError("Division by 0 is not allowed.")
+        return second, (first / second, first % second)
+    if operator not in OPERATIONS:
+        raise ValueError("Invalid operator, or not yet developed")
+    return OPERATIONS[operator][0], OPERATIONS[operator][1](first, second)
 
-        print(f"\nThe Total is :{total}")
 
-    elif opr == '-':
-        num1 = float(input("Enter first Number  :"))
-        num2 = float(input("Enter second Number :"))
-        difference = num1 - num2
-
-        print(f"\nThe Difference is :{difference}")
-
-    elif opr == '*':
-        num1 = float(input("Enter first Number  :"))
-        num2 = float(input("Enter second Number :"))
-        product = num1*num2
-
-        print(f"\nThe Product is :{product}")
-
-    elif opr == '/':
-        num1 = float(input("Enter first Number  :"))
-        num2 = float(input("Enter second Number :"))
-
-        if num2 == 0:
-            print("Error: Division by 0 is not allowed.")
-        else:
-            quotient = num1/num2
-            remainder = num1 % num2
-            print(f"\nThe Divident is  :{quotient}")
-            print(f"The Remainder is :{remainder}")
-
+def calculator(read=input, write=print):
+    operator = read("Which operation do you want to handle: ")
+    try:
+        label, result = calculate(
+            operator,
+            float(read("Enter first Number  :")),
+            float(read("Enter second Number :")),
+        )
+    except ZeroDivisionError as error:
+        write(f"Error: {error}")
+    except ValueError as error:
+        write(str(error))
     else:
-        print("\nInvalid operator, or not yet developed")
+        if operator == "/":
+            quotient, remainder = result
+            write(f"\nThe Divident is  :{quotient}")
+            write(f"The Remainder is :{remainder}")
+        else:
+            write(f"\n{label} :{result}")
 
-# The following 5 lines dont exactly loop, but keeps the function called until the condition is satisfied. Works like a loop.
-while True:  
-    calculator()
-    again = input("want to do another calculation? (y/n)")
-    if again.lower() != 'y':
-        break
+
+def main(read=input, write=print):
+    write("Hello! There")
+    write("Welcome to Calculator")
+    write("We currently provide calculation in 4 operations")
+    write("Type one of the following \n'+' for Addition\n'-' for Subtraction\n'*' for Multiplication\n'/' for Division")
+    while True:
+        calculator(read, write)
+        if read("want to do another calculation? (y/n)").lower() != "y":
+            break
+
+
+if __name__ == "__main__":
+    main()
